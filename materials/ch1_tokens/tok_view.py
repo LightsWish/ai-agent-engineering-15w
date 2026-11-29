@@ -22,7 +22,7 @@ CASES = [  # (보낸 글, 노트북에서 측정한 prompt_eval_count)
 
 def show(piece_id: int, tok: Tokenizer) -> str:
     text = tok.decode([piece_id], skip_special_tokens=False)
-    if "\ufffd" in text:                       # 한 글자가 여러 토큰에 걸쳐 쪼개진 경우
+    if chr(0xFFFD) in text:                    # 한 글자가 여러 토큰에 걸쳐 쪼개진 경우
         raw = tok.id_to_token(piece_id)
         return f"(글자 조각 {raw})"
     return text.replace("\n", "\\n").replace(" ", "␣")
