@@ -1,0 +1,15 @@
+# 비밀값
+.env
+.env.*
+!.env.example
+# 실행 산출물 원본(제출용은 골라서 runs_sample/로 복사)
+runs/
+logs/
+# 학생 원자료·대응표는 어떤 경우에도 올리지 않는다
+agent_data/
+*PRIVATE*
+submissions*.csv
+# 파이썬 부산물
+__pycache__/
+*.pyc
+.venv/
