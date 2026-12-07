@@ -1,7 +1,7 @@
 # 1주차 로컬 모델 설치와 실행 기록 (2026-11-29)
 
 ## 환경
-- Windows, NVIDIA GPU, RAM ( )GB
+- Windows, NVIDIA GPU, RAM (32 )GB
 - Ollama 프로그램: D:\Ollama\app
 - 모델 저장 위치: D:\Ollama\models (환경변수 OLLAMA_MODELS)
 - 사용 모델: qwen3.5:4b
@@ -20,7 +20,7 @@
 | mock/mock-echo | 기본 | stop=end_turn, in=15, out=12, 0.0s | 구조 확인용, 실제 모델 아님 |
 | ollama/qwen3.5:9b | 기본 | HTTP 500 | 메모리 부족으로 모델 로드 실패 |
 | ollama/qwen3.5:4b | max_tokens 300 | stop=length, in=51, out=300, 22.0s | 생각 과정이 한도를 다 써서 잘림 |
-| ollama/qwen3.5:4b | max_tokens 1500 | ( ) | ( ) |
+| ollama/qwen3.5:4b | max_tokens 1500 | stio = stop | out = 1264, 34.9s |
 
 ## 배운 점
 - Ollama는 모델이 아니라 모델을 돌리는 프로그램이다. 모델 크기는 노트북 메모리에 맞춰 고른다.
