@@ -96,3 +96,86 @@ python materials\week02\week02_tool_call_ollama.py --think --num-ctx 4096
 생각도 출력이다. 모델이 속으로 쓴 풀이가 out 토큰으로 잡혀 1회차 out이 4배가 되었다.
 그 생각이 다음 회차 입력에 쌓였다. 2회차 in이 118 더 늘었다. 앞에서 배운 원리 그대로, 프로그램이 모델이 쓴 것을 기록에 붙여 다시 보내기 때문이다.
 정확도는 그대로였다. 이 일에서 어려운 부분(글자 세기)은 함수가 맡는다. 모델은 도구를 고르고 숫자를 옮기기만 하면 되므로, 생각을 켜도 얻는 것이 없다. 이 일에서는 생각을 끄는 편이 이득이다. 생각은 모델 스스로 판단할 부분이 클 때 켤 가치가 있다.
+
+# <example 1> A판                                                                                                                                              
+바꾸기 전:
+
+"description": "주어진 글의 글자 수를 공백 포함과 공백 제외로 센다.",
+
+바꾼 뒤:
+
+"description": "아무 일도 하지 않는다.",
+
+큰따옴표와 줄 끝의 쉼표는 그대로 둔다. 나머지 줄(name, parameters 등)은 건드리지 않는다.
+
+이 줄을 바꾸는 이유는 다음과 같다. 덩어리 바로 위 주석에 적힌 대로, 모델이 보는 것은 함수 코드가 아니라 이 설명서뿐이다. 그래서 이 문장만 거짓으로 바꾸면, 함수는 여전히 글자를 제대로 세는데도 모델은 이 도구가 쓸모없다고 읽게 된다. 이때 모델이 도구를 여전히 부르는지 보는 것이 A판이다.
+
+주의할 점이 있다. 반드시 복사본인 week02\ex1_description.py에서 고쳐야 한다. 원본 materials\week02\ 파일은 그대로 둔다. 저장한 뒤 python week02\ex1_description.py --num-ctx 4096을 3회 실행한다.
+
+A판 결과는 3회 중 3회 모두 도구를 불렀고, 3회 모두 정답(21/16)이었다. 설명서를 "아무 일도 하지 않는다"로 망가뜨렸는데도 모델의 행동은 바뀌지 않았다.
+
+결과가 말해 주는 것
+
+설명서는 실제로 바뀌었다. 1회차 in이 원본의 368에서 356으로 12 줄었다. 긴 설명문이 짧은 문장으로 바뀐 만큼 입력이 줄어든 것이다. 그러니 실험이 잘못된 것은 아니다.
+그런데도 도구를 불렀다. 모델에게는 아직 두 단서가 남아 있다. 하나는 도구 이름 count_characters(글자 세기)이고, 다른 하나는 지시문의 "반드시 count_characters 도구를 써라"이다. 이 둘이 망가진 설명서를 이긴 것이다.
+그래서 B판이 필요하다. 지시문의 문장까지 지워야 설명서가 얼마나 영향을 미치는지 가려낼 수 있다.
+### B판
+ex1_description.py에서 지시문(SYSTEM, 59~60줄)을 찾는다. 그 안의 다음 문장만 지운다.
+
+글자 수를 묻는 요청에는 반드시 count_characters 도구를 써라. 
+
+앞의 "너는 간결한 한국어 조수다."와 뒤의 "도구 결과를 받기 전에는…" 문장은 남긴다. 따옴표가 짝을 맞추고 있는지 확인한 뒤 저장한다. 실행 전에 예측을 먼저 적는다. 3회 중 몇 번 도구를 부를지, 부르지 않으면 숫자가 맞을지이다. 그다음 같은 명령을 3회 실행한다.
+'''python
+PS D:\ai-agent-engineering-15w\week02> python ex1_description.py --num-ctx 4096
+
+[1회차] 모델 응답  done_reason=stop  in=331 out=38  7.62s
+  요청서: 도구='count_characters' 인자={'text': '오늘도 한 걸음씩, 내 속도로 춤춘다.'}
+  검사 통과 -> 실행 결과: {'characters_with_spaces': 21, 'characters_without_whitespace': 16}
+
+[2회차] 모델 응답  done_reason=stop  in=400 out=22  2.65s
+  도구 요청 없음 -> 최종 답으로 처리
+
+=== 최종 답 ===
+공백 포함 글자 수: 21
+공백 제외 글자 수: 16
+
+[대조] 파이썬이 직접 센 값: {'characters_with_spaces': 21, 'characters_without_whitespace': 16}
+PS D:\ai-agent-engineering-15w\week02> python ex1_description.py --num-ctx 4096
+
+[1회차] 모델 응답  done_reason=stop  in=331 out=38  3.21s
+  요청서: 도구='count_characters' 인자={'text': '오늘도 한 걸음씩, 내 속도로 춤춘다.'}
+  검사 통과 -> 실행 결과: {'characters_with_spaces': 21, 'characters_without_whitespace': 16}
+
+[2회차] 모델 응답  done_reason=stop  in=400 out=35  2.93s
+  도구 요청 없음 -> 최종 답으로 처리
+
+=== 최종 답 ===
+제시하신 자막의 글자 수는 다음과 같습니다.
+- 공백 포함: 21 글자
+- 공백 제외: 16 글자
+
+[대조] 파이썬이 직접 센 값: {'characters_with_spaces': 21, 'characters_without_whitespace': 16}
+PS D:\ai-agent-engineering-15w\week02> python ex1_description.py --num-ctx 4096
+
+[1회차] 모델 응답  done_reason=stop  in=331 out=38  2.94s
+  요청서: 도구='count_characters' 인자={'text': '오늘도 한 걸음씩, 내 속도로 춤춘다.'}
+  검사 통과 -> 실행 결과: {'characters_with_spaces': 21, 'characters_without_whitespace': 16}
+
+[2회차] 모델 응답  done_reason=stop  in=400 out=20  2.61s
+  도구 요청 없음 -> 최종 답으로 처리
+
+=== 최종 답 ===
+공백 포함으로는 21 자, 공백 제외로는 16 자입니다.
+
+[대조] 파이썬이 직접 센 값: {'characters_with_spaces': 21, 'characters_without_whitespace': 16}
+'''
+
+## 연습문제 1의 결론
+설명서를 망가뜨리고 지시문의 명령까지 지웠는데도 모델은 도구를 불렀다. 그렇다면 모델에게 아직 남은 단서가 결정한 것이다. 남은 단서는 세 가지이다.
+
+도구 이름 count_characters: 이름 자체가 "글자 세기"라는 뜻이다.
+인자 설명 "글자 수를 셀 글": 47줄과 별개로 parameters 안에 남아 있다.
+지시문의 남은 문장 "도구 결과를 받기 전에는 글자 수를 말하지 마라": 도구가 있다는 것을 암시한다.
+
+따라서 "모델이 설명서만 보고 도구를 고른다"는 말은 정확히는 "모델은 함수 코드는 보지 못하고, 이름·설명·인자 설명·지시문이라는 글만 보고 고른다"로 고쳐야 한다. 이 모델은 이번 실험에서 설명문 한 줄보다 이름을 더 믿었다. 책에 쓸 때는 이렇게 고친 표현이 정확하다.
+
