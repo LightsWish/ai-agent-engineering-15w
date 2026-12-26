@@ -48,8 +48,7 @@ _OPS = {
 
 
 def calculate(expression: str) -> dict:
-    """사칙연산 식만 계산한다. eval()을 쓰지 않고, 식을 나무로 쪼개 허용된 조각만 계산한다."""
-
+    """사칙연산 식만 계산한다. eval()을 쓰지 않고, 식을 나무 구조로 쪼개 허용된 조각만 계산한다."""
     def ev(node):
         if isinstance(node, ast.Expression):
             return ev(node.body)
@@ -57,8 +56,9 @@ def calculate(expression: str) -> dict:
             return node.value
         if isinstance(node, ast.BinOp) and type(node.op) in _OPS:
             return _OPS[type(node.op)](ev(node.left), ev(node.right))
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+            return -ev(node.operand)
         raise ToolRejected(f"허용되지 않은 식 요소: {type(node).__name__}")
-
     try:
         tree = ast.parse(expression, mode="eval")
     except SyntaxError as e:
@@ -67,8 +67,6 @@ def calculate(expression: str) -> dict:
         return {"expression": expression, "result": ev(tree)}
     except ZeroDivisionError as e:
         raise ToolRejected("0으로 나눌 수 없음") from e
-
-
 # ---------------------------------------------------------------------------
 # 2. 도구 설명서: 모델이 보는 것은 함수가 아니라 이 설명서(이름·설명·인자 형식)뿐이다.
 # ---------------------------------------------------------------------------
@@ -97,7 +95,7 @@ TOOLS = [
                 "properties": {
                     "expression": {
                         "type": "string",
-                        "description": "숫자와 + - * / 괄호로만 된 식",
+                        "description": "숫자와 + - * / 괄호로만 된 식. 음수는 된다(예: -3+5). 단위(원, 개)와 거듭제곱(**)은 안 된다",
                     }
                 },
                 "required": ["expression"],
